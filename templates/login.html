@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Vogue Live | Sign in</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='editorial.css') }}">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 430px;
+            padding: 28px;
+        }
+
+        .logo {
+            border-top: 1px solid var(--ink);
+            border-bottom: 1px solid var(--ink);
+            padding: 10px 0;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: var(--serif);
+            margin: 14px 0 8px;
+            font-size: 58px;
+            font-weight: 400;
+            line-height: 0.94;
+            text-transform: uppercase;
+        }
+
+        p.sub {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-family: var(--serif);
+            font-size: 22px;
+            line-height: 1.08;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .error {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border: 1px solid rgba(164, 15, 31, .35);
+            border-radius: 6px;
+            background: rgba(164, 15, 31, .08);
+            color: var(--danger);
+            font-size: .9rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <form class="card editorial-panel" method="post">
+        <div class="logo">Private Viewing</div>
+        <h1>Admin access</h1>
+        <p class="sub">Sign in to manage photos and the live display.</p>
+        <label class="field-label" for="pw">Password</label>
+        <input class="text-field" id="pw" name="password" type="password" autofocus required placeholder="Password">
+        <button type="submit">Sign in</button>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    </form>
+</body>
+
+</html>

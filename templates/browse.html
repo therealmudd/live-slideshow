@@ -2,22 +2,10 @@
 <html lang="en">
 
 <head>
-    <title>Gallery</title>
+    <title>Vogue Live | Gallery</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='editorial.css') }}">
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
-            background: #0f172a;
-            color: white;
-        }
-
         header {
             position: sticky;
             top: 0;
@@ -26,52 +14,60 @@
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            padding: 16px;
-            background: rgba(15, 23, 42, 0.94);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 20px;
+            background: rgba(247, 241, 232, 0.94);
+            border-bottom: 1px solid var(--ink);
             backdrop-filter: blur(10px);
         }
 
         h1 {
             margin: 0;
-            font-size: 22px;
+            font-family: var(--serif);
+            font-size: clamp(34px, 7vw, 76px);
+            font-weight: 400;
+            line-height: 0.9;
+            text-transform: uppercase;
         }
 
-        a {
-            color: #67e8f9;
-            font-weight: 700;
+        header a {
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
             text-decoration: none;
+            text-transform: uppercase;
             white-space: nowrap;
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 12px;
-            padding: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 18px;
+            padding: 20px;
         }
 
         .card {
             position: relative;
             min-width: 0;
-            background: #182235;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--paper-soft);
+            border: 1px solid var(--ink);
             border-radius: 8px;
             overflow: hidden;
+            box-shadow: 0 12px 34px rgba(28, 21, 14, 0.11);
         }
 
         img {
             width: 100%;
-            aspect-ratio: 1 / 1;
+            aspect-ratio: 4 / 5;
             object-fit: cover;
             display: block;
-            background: #020617;
+            background: var(--charcoal);
         }
 
         .caption {
-            min-height: 40px;
-            padding: 10px 10px 54px;
-            color: #e2e8f0;
+            min-height: 48px;
+            padding: 12px 12px 58px;
+            color: var(--charcoal);
+            font-family: var(--serif);
             font-size: 14px;
             text-align: center;
             overflow-wrap: anywhere;
@@ -87,18 +83,13 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 8px;
-            background: rgba(15, 23, 42, 0.92);
-            color: white;
-            font: inherit;
-            font-weight: 800;
-            cursor: pointer;
+            border-radius: 6px;
+            font-size: 13px;
         }
 
         .like-button.is-liked {
-            background: #be123c;
-            border-color: #fb7185;
+            background: var(--accent);
+            border-color: var(--accent);
         }
 
         .heart {
@@ -108,7 +99,9 @@
 
         .empty {
             padding: 36px 18px;
-            color: #cbd5e1;
+            color: var(--muted);
+            font-family: var(--serif);
+            font-size: 30px;
             text-align: center;
         }
     </style>
@@ -116,7 +109,7 @@
 
 <body>
     <header>
-        <h1>Live Gallery</h1>
+        <h1>Vogue Live</h1>
         <a href="/upload">Upload Photo</a>
     </header>
 
