@@ -1,32 +1,62 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <title>Gallery</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
+            min-height: 100vh;
             font-family: Arial, sans-serif;
-            background: #111827;
+            background: #0f172a;
             color: white;
-            padding: 14px;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.94);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
         }
 
         h1 {
-            text-align: center;
+            margin: 0;
+            font-size: 22px;
+        }
+
+        a {
+            color: #67e8f9;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             gap: 12px;
+            padding: 14px;
         }
 
         .card {
-            background: #1f2937;
-            border-radius: 14px;
+            position: relative;
+            min-width: 0;
+            background: #182235;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
             overflow: hidden;
         }
 
@@ -35,55 +65,150 @@
             aspect-ratio: 1 / 1;
             object-fit: cover;
             display: block;
+            background: #020617;
         }
 
         .caption {
-            padding: 10px;
+            min-height: 40px;
+            padding: 10px 10px 54px;
+            color: #e2e8f0;
             font-size: 14px;
             text-align: center;
+            overflow-wrap: anywhere;
         }
 
-        a {
-            color: #93c5fd;
-            display: block;
+        .like-button {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.92);
+            color: white;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .like-button.is-liked {
+            background: #be123c;
+            border-color: #fb7185;
+        }
+
+        .heart {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .empty {
+            padding: 36px 18px;
+            color: #cbd5e1;
             text-align: center;
-            margin-bottom: 18px;
         }
     </style>
 </head>
 
 <body>
-    <h1>Live Gallery</h1>
-
-    <a href="/upload">Upload another photo</a>
+    <header>
+        <h1>Live Gallery</h1>
+        <a href="/upload">Upload Photo</a>
+    </header>
 
     <div id="gallery" class="grid"></div>
 
     <script>
         const gallery = document.getElementById("gallery");
+        let version = 0;
 
-        function escapeHtml(text) {
-            const div = document.createElement("div");
-            div.textContent = text || "";
-            return div.innerHTML;
+        function createCard(image) {
+            const card = document.createElement("article");
+            card.className = "card";
+
+            const img = document.createElement("img");
+            img.src = image.url;
+            img.alt = "";
+            img.loading = "lazy";
+            img.decoding = "async";
+
+            const caption = document.createElement("div");
+            caption.className = "caption";
+            caption.textContent = image.caption || "";
+
+            const likeButton = document.createElement("button");
+            likeButton.className = "like-button";
+            likeButton.type = "button";
+            likeButton.dataset.imageId = image.id;
+            likeButton.addEventListener("click", () => toggleLike(image.id, likeButton));
+            updateLikeButton(likeButton, image.liked, image.like_count);
+
+            card.append(img, caption, likeButton);
+            return card;
         }
 
-        async function loadGallery() {
-            const res = await fetch("/api/images");
-            const images = await res.json();
+        function updateLikeButton(button, liked, count) {
+            button.classList.toggle("is-liked", liked);
+            button.setAttribute("aria-pressed", liked ? "true" : "false");
+            button.innerHTML = "";
 
-            gallery.innerHTML = images.map(image => `
-        <div class="card">
-          <img src="${image.url}?v=${image.created_at}" alt="">
-          <div class="caption">
-            ${image.caption ? escapeHtml(image.caption) : ""}
-          </div>
-        </div>
-      `).join("");
+            const heart = document.createElement("span");
+            heart.className = "heart";
+            heart.textContent = liked ? "♥" : "♡";
+
+            const text = document.createElement("span");
+            text.textContent = `${count || 0} ${count === 1 ? "Heart" : "Hearts"}`;
+
+            button.append(heart, text);
         }
 
-        loadGallery();
-        setInterval(loadGallery, 3000);
+        async function toggleLike(imageId, button) {
+            button.disabled = true;
+
+            try {
+                const res = await fetch(`/api/images/${imageId}/like`, { method: "POST" });
+                const data = await res.json();
+
+                if (data.success) {
+                    version = data.version;
+                    updateLikeButton(button, data.liked, data.like_count);
+                }
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function loadGallery(force = false) {
+            const stateRes = await fetch("/api/state", { cache: "no-store" });
+            const state = await stateRes.json();
+
+            if (!force && state.version === version) {
+                return;
+            }
+
+            const res = await fetch("/api/images", { cache: "no-store" });
+            const data = await res.json();
+            version = data.version;
+            const images = data.images || [];
+
+            if (!images.length) {
+                gallery.className = "empty";
+                gallery.textContent = "No photos yet.";
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            images.forEach(image => fragment.appendChild(createCard(image)));
+            gallery.className = "grid";
+            gallery.replaceChildren(fragment);
+        }
+
+        loadGallery(true);
+        setInterval(() => loadGallery(false), 2500);
     </script>
 </body>
 

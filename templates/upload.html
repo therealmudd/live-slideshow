@@ -1,172 +1,316 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <title>Upload Photo</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #111827;
-            color: white;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        :root {
+            color-scheme: dark;
+            --bg: #0f172a;
+            --panel: #182235;
+            --panel-soft: #223047;
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+            --accent: #14b8a6;
+            --accent-strong: #0f766e;
+            --danger: #fb7185;
+            --success: #86efac;
+            --line: rgba(255, 255, 255, 0.12);
         }
 
-        .card {
-            width: 92%;
-            max-width: 420px;
-            background: #1f2937;
-            padding: 24px;
-            border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: radial-gradient(circle at top left, #164e63 0, var(--bg) 42%);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            padding: 18px;
+        }
+
+        main {
+            width: min(100%, 460px);
+            background: rgba(24, 34, 53, 0.96);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+            padding: 22px;
         }
 
         h1 {
-            margin-top: 0;
-            text-align: center;
+            margin: 0 0 8px;
+            font-size: 28px;
+            line-height: 1.1;
+        }
+
+        .intro {
+            margin: 0 0 22px;
+            color: var(--muted);
+            line-height: 1.45;
         }
 
         label {
             display: block;
-            margin-top: 16px;
-            margin-bottom: 6px;
+            margin: 18px 0 8px;
+            font-weight: 700;
         }
 
-        input,
-        button {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 14px;
-            border-radius: 12px;
-            border: none;
-            font-size: 16px;
+        .source-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
         }
 
         input[type="file"] {
-            background: white;
-            color: black;
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        input[type="text"],
+        button,
+        .source-button {
+            width: 100%;
+            border: 0;
+            border-radius: 8px;
+            font: inherit;
         }
 
         input[type="text"] {
-            background: #374151;
-            color: white;
+            background: var(--panel-soft);
+            color: var(--text);
+            border: 1px solid var(--line);
+            padding: 14px;
         }
 
+        .source-button,
         button {
-            margin-top: 18px;
-            background: #22c55e;
-            color: white;
-            font-weight: bold;
+            min-height: 48px;
+            padding: 14px;
+            font-weight: 700;
             cursor: pointer;
+            transition: transform 140ms ease, background 140ms ease, opacity 140ms ease;
+        }
+
+        .source-button {
+            display: grid;
+            place-items: center;
+            background: var(--panel-soft);
+            color: var(--text);
+            border: 1px solid var(--line);
+            text-align: center;
+        }
+
+        .source-button.active {
+            background: rgba(20, 184, 166, 0.16);
+            border-color: var(--accent);
+        }
+
+        button[type="submit"] {
+            margin-top: 18px;
+            background: var(--accent);
+            color: #042f2e;
         }
 
         button:disabled {
-            opacity: 0.6;
+            opacity: 0.65;
             cursor: not-allowed;
+        }
+
+        .source-button:active,
+        button:active {
+            transform: translateY(1px);
         }
 
         #preview {
             display: none;
             width: 100%;
             margin-top: 16px;
-            border-radius: 16px;
-            max-height: 320px;
+            border-radius: 8px;
+            max-height: 360px;
             object-fit: cover;
+            background: #020617;
+        }
+
+        .selected-file {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 14px;
+            min-height: 20px;
+            overflow-wrap: anywhere;
         }
 
         .progress-wrap {
             display: none;
             margin-top: 16px;
-            background: #374151;
+            background: rgba(255, 255, 255, 0.12);
             border-radius: 999px;
             overflow: hidden;
         }
 
         .progress-bar {
             width: 0%;
-            height: 14px;
-            background: #22c55e;
-            transition: width 0.2s;
+            height: 12px;
+            background: var(--accent);
+            transition: width 180ms ease;
         }
 
         .message {
             margin-top: 16px;
+            min-height: 22px;
             text-align: center;
-            font-weight: bold;
+            font-weight: 700;
+            line-height: 1.35;
         }
 
         .success {
-            color: #86efac;
+            color: var(--success);
         }
 
         .error {
-            color: #fca5a5;
+            color: var(--danger);
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 20px;
         }
 
         a {
-            color: #93c5fd;
-            display: block;
-            margin-top: 20px;
-            text-align: center;
+            color: #67e8f9;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 380px) {
+            main {
+                padding: 18px;
+            }
+
+            .source-actions {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="card">
-        <h1>Upload Your Photo</h1>
+    <main>
+        <h1>Share a Photo</h1>
+        <p class="intro">Take a fresh picture or choose one from your gallery.</p>
 
         <form id="uploadForm">
-            <label>Your photo</label>
-            <input id="imageInput" type="file" name="image" accept="image/*" capture="user" required>
+            <label>Photo</label>
+            <div class="source-actions">
+                <button class="source-button" id="cameraButton" type="button">Take Picture</button>
+                <button class="source-button" id="galleryButton" type="button">Upload from Gallery</button>
+            </div>
 
-            <img id="preview" alt="Image preview">
+            <input id="cameraInput" type="file" name="image" accept="image/*" capture="environment">
+            <input id="galleryInput" type="file" name="image" accept="image/*">
 
-            <label>Caption</label>
-            <input type="text" name="caption" maxlength="80" placeholder="Your name, group, or message">
+            <div class="selected-file" id="selectedFile"></div>
+            <img id="preview" alt="Selected photo preview">
+
+            <label for="caption">Caption</label>
+            <input id="caption" type="text" name="caption" maxlength="80" placeholder="Name, group, or message">
 
             <div class="progress-wrap" id="progressWrap">
                 <div class="progress-bar" id="progressBar"></div>
             </div>
 
             <button id="uploadButton" type="submit">Upload Photo</button>
-
-            <div id="message" class="message"></div>
+            <div id="message" class="message" aria-live="polite"></div>
         </form>
 
-        <a href="/browse">View Gallery</a>
-    </div>
+        <nav>
+            <a href="/browse">View Gallery</a>
+        </nav>
+    </main>
 
     <script>
         const form = document.getElementById("uploadForm");
-        const imageInput = document.getElementById("imageInput");
+        const cameraInput = document.getElementById("cameraInput");
+        const galleryInput = document.getElementById("galleryInput");
+        const cameraButton = document.getElementById("cameraButton");
+        const galleryButton = document.getElementById("galleryButton");
+        const selectedFile = document.getElementById("selectedFile");
         const preview = document.getElementById("preview");
         const message = document.getElementById("message");
         const progressWrap = document.getElementById("progressWrap");
         const progressBar = document.getElementById("progressBar");
         const uploadButton = document.getElementById("uploadButton");
 
-        imageInput.addEventListener("change", () => {
-            const file = imageInput.files[0];
+        let selectedInput = null;
+        let previewUrl = null;
+
+        function setActiveSource(input) {
+            selectedInput = input;
+            cameraButton.classList.toggle("active", input === cameraInput);
+            galleryButton.classList.toggle("active", input === galleryInput);
+        }
+
+        function showSelectedFile(input) {
+            const file = input.files[0];
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
 
             if (!file) {
+                selectedFile.textContent = "";
                 preview.style.display = "none";
                 return;
             }
 
-            preview.src = URL.createObjectURL(file);
+            selectedFile.textContent = file.name;
+            previewUrl = URL.createObjectURL(file);
+            preview.src = previewUrl;
             preview.style.display = "block";
+            message.textContent = "";
+            message.className = "message";
+        }
+
+        cameraButton.addEventListener("click", () => cameraInput.click());
+        galleryButton.addEventListener("click", () => galleryInput.click());
+
+        cameraInput.addEventListener("change", () => {
+            galleryInput.value = "";
+            setActiveSource(cameraInput);
+            showSelectedFile(cameraInput);
+        });
+
+        galleryInput.addEventListener("change", () => {
+            cameraInput.value = "";
+            setActiveSource(galleryInput);
+            showSelectedFile(galleryInput);
         });
 
         form.addEventListener("submit", (event) => {
             event.preventDefault();
 
-            const formData = new FormData(form);
+            if (!selectedInput || !selectedInput.files[0]) {
+                message.textContent = "Choose a photo first.";
+                message.className = "message error";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("image", selectedInput.files[0]);
+            formData.append("caption", document.getElementById("caption").value);
+
             const xhr = new XMLHttpRequest();
 
             message.textContent = "";
@@ -178,8 +322,7 @@
 
             xhr.upload.addEventListener("progress", (event) => {
                 if (event.lengthComputable) {
-                    const percent = Math.round((event.loaded / event.total) * 100);
-                    progressBar.style.width = percent + "%";
+                    progressBar.style.width = Math.round((event.loaded / event.total) * 100) + "%";
                 }
             });
 
@@ -200,8 +343,12 @@
                 if (xhr.status >= 200 && xhr.status < 300 && response.success) {
                     message.classList.add("success");
                     form.reset();
+                    selectedInput = null;
+                    selectedFile.textContent = "";
                     preview.style.display = "none";
                     progressBar.style.width = "100%";
+                    cameraButton.classList.remove("active");
+                    galleryButton.classList.remove("active");
                 } else {
                     message.classList.add("error");
                 }

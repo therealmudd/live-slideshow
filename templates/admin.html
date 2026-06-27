@@ -1,34 +1,45 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <title>Admin</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: #f3f4f6;
+            background: #eef2f7;
             color: #111827;
         }
 
         header {
-            background: #111827;
+            background: #0f172a;
             color: white;
             padding: 20px;
         }
 
+        h1,
+        h2 {
+            margin-top: 0;
+        }
+
         main {
+            width: min(1180px, 100%);
+            margin: 0 auto;
             padding: 20px;
         }
 
         .settings {
             background: white;
             padding: 18px;
-            border-radius: 16px;
+            border-radius: 8px;
             margin-bottom: 24px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
         }
 
         .settings-row {
@@ -40,30 +51,32 @@
 
         label {
             display: block;
-            font-weight: bold;
+            font-weight: 700;
             margin-bottom: 6px;
         }
 
         select,
         input,
         button {
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid #d1d5db;
+            min-height: 44px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
             font-size: 15px;
         }
 
         button {
-            background: #111827;
+            background: #0f172a;
             color: white;
             cursor: pointer;
-            border: none;
+            border: 0;
+            font-weight: 700;
         }
 
         .danger {
-            background: #dc2626;
+            background: #e11d48;
             width: 100%;
-            margin-top: 8px;
+            margin-top: 10px;
         }
 
         .grid {
@@ -73,34 +86,47 @@
         }
 
         .card {
+            min-width: 0;
             background: white;
             padding: 12px;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
         }
 
         .card img {
             width: 100%;
-            height: 190px;
+            aspect-ratio: 1 / 1;
             object-fit: cover;
-            border-radius: 12px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            display: block;
         }
 
         .caption {
             margin: 10px 0;
             font-size: 14px;
-            min-height: 34px;
+            min-height: 38px;
+            overflow-wrap: anywhere;
         }
 
         .meta {
             font-size: 12px;
-            color: #6b7280;
+            color: #64748b;
         }
 
         .status {
+            min-height: 20px;
             margin-top: 12px;
-            font-weight: bold;
-            color: #16a34a;
+            font-weight: 700;
+            color: #0f766e;
+        }
+
+        .empty {
+            padding: 28px;
+            background: white;
+            border-radius: 8px;
+            color: #64748b;
+            text-align: center;
         }
     </style>
 </head>
@@ -119,7 +145,7 @@
 
                 <div class="settings-row">
                     <div>
-                        <label>Mode</label>
+                        <label for="mode">Mode</label>
                         <select name="mode" id="mode">
                             <option value="single">Single Image</option>
                             <option value="fade">Fade Animation</option>
@@ -129,15 +155,15 @@
                     </div>
 
                     <div>
-                        <label>Interval</label>
-                        <input type="number" name="interval" id="interval" min="1000" step="500"
+                        <label for="interval">Interval</label>
+                        <input type="number" name="interval" id="interval" min="1000" max="60000" step="500"
                             value="{{ settings.interval }}">
                     </div>
 
                     <button type="submit">Save Settings</button>
                 </div>
 
-                <div id="settingsStatus" class="status"></div>
+                <div id="settingsStatus" class="status" aria-live="polite"></div>
             </form>
         </section>
 
@@ -152,33 +178,61 @@
         const gallery = document.getElementById("gallery");
         const settingsForm = document.getElementById("settingsForm");
         const settingsStatus = document.getElementById("settingsStatus");
+        let version = 0;
 
         document.getElementById("mode").value = "{{ settings.mode }}";
 
-        function escapeHtml(text) {
-            const div = document.createElement("div");
-            div.textContent = text || "";
-            return div.innerHTML;
+        function createCard(image) {
+            const card = document.createElement("article");
+            card.className = "card";
+
+            const img = document.createElement("img");
+            img.src = image.url;
+            img.alt = "";
+            img.loading = "lazy";
+            img.decoding = "async";
+
+            const caption = document.createElement("div");
+            caption.className = "caption";
+            caption.textContent = image.caption || "No caption";
+
+            const meta = document.createElement("div");
+            meta.className = "meta";
+            meta.textContent = "Uploaded: " + new Date(image.created_at * 1000).toLocaleString();
+
+            const removeButton = document.createElement("button");
+            removeButton.className = "danger";
+            removeButton.type = "button";
+            removeButton.textContent = "Remove";
+            removeButton.addEventListener("click", () => deleteImage(image.id));
+
+            card.append(img, caption, meta, removeButton);
+            return card;
         }
 
-        async function loadImages() {
-            const res = await fetch("/api/images");
-            const images = await res.json();
+        async function loadImages(force = false) {
+            const stateRes = await fetch("/api/state", { cache: "no-store" });
+            const state = await stateRes.json();
 
-            gallery.innerHTML = images.map(image => `
-        <div class="card">
-          <img src="${image.url}?v=${image.created_at}" alt="">
-          <div class="caption">
-            ${image.caption ? escapeHtml(image.caption) : "<em>No caption</em>"}
-          </div>
-          <div class="meta">
-            Uploaded: ${new Date(image.created_at * 1000).toLocaleString()}
-          </div>
-          <button class="danger" onclick="deleteImage('${image.id}')">
-            Remove
-          </button>
-        </div>
-      `).join("");
+            if (!force && state.version === version) {
+                return;
+            }
+
+            const res = await fetch("/api/images", { cache: "no-store" });
+            const data = await res.json();
+            version = data.version;
+            const images = data.images || [];
+
+            if (!images.length) {
+                gallery.className = "empty";
+                gallery.textContent = "No photos uploaded yet.";
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            images.forEach(image => fragment.appendChild(createCard(image)));
+            gallery.className = "grid";
+            gallery.replaceChildren(fragment);
         }
 
         async function deleteImage(imageId) {
@@ -190,7 +244,7 @@
                 body: formData
             });
 
-            await loadImages();
+            await loadImages(true);
         }
 
         settingsForm.addEventListener("submit", async (event) => {
@@ -206,14 +260,15 @@
             const data = await res.json();
 
             if (data.success) {
+                version = data.version;
                 settingsStatus.textContent = "Settings saved. The slideshow will update automatically.";
             } else {
                 settingsStatus.textContent = "Could not save settings.";
             }
         });
 
-        loadImages();
-        setInterval(loadImages, 3000);
+        loadImages(true);
+        setInterval(() => loadImages(false), 2500);
     </script>
 </body>
 
