@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Gallery</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            padding: 14px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .card {
+            background: #1f2937;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+        }
+
+        .caption {
+            padding: 10px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        a {
+            color: #93c5fd;
+            display: block;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Live Gallery</h1>
+
+    <a href="/upload">Upload another photo</a>
+
+    <div id="gallery" class="grid"></div>
+
+    <script>
+        const gallery = document.getElementById("gallery");
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text || "";
+            return div.innerHTML;
+        }
+
+        async function loadGallery() {
+            const res = await fetch("/api/images");
+            const images = await res.json();
+
+            gallery.innerHTML = images.map(image => `
+        <div class="card">
+          <img src="${image.url}?v=${image.created_at}" alt="">
+          <div class="caption">
+            ${image.caption ? escapeHtml(image.caption) : ""}
+          </div>
+        </div>
+      `).join("");
+        }
+
+        loadGallery();
+        setInterval(loadGallery, 3000);
+    </script>
+</body>
+
+</html>

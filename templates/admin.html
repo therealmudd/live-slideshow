@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 20px;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        .settings {
+            background: white;
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .settings-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        select,
+        input,
+        button {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            font-size: 15px;
+        }
+
+        button {
+            background: #111827;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        .danger {
+            background: #dc2626;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            padding: 12px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .caption {
+            margin: 10px 0;
+            font-size: 14px;
+            min-height: 34px;
+        }
+
+        .meta {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .status {
+            margin-top: 12px;
+            font-weight: bold;
+            color: #16a34a;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Admin Photo Review</h1>
+    </header>
+
+    <main>
+        <section class="settings">
+            <h2>Slideshow Settings</h2>
+
+            <form id="settingsForm">
+                <input type="hidden" name="password" value="{{ password }}">
+
+                <div class="settings-row">
+                    <div>
+                        <label>Mode</label>
+                        <select name="mode" id="mode">
+                            <option value="single">Single Image</option>
+                            <option value="fade">Fade Animation</option>
+                            <option value="grid">Grid</option>
+                            <option value="wall">Live Photo Wall</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Interval</label>
+                        <input type="number" name="interval" id="interval" min="1000" step="500"
+                            value="{{ settings.interval }}">
+                    </div>
+
+                    <button type="submit">Save Settings</button>
+                </div>
+
+                <div id="settingsStatus" class="status"></div>
+            </form>
+        </section>
+
+        <section>
+            <h2>Uploaded Photos</h2>
+            <div id="gallery" class="grid"></div>
+        </section>
+    </main>
+
+    <script>
+        const password = "{{ password }}";
+        const gallery = document.getElementById("gallery");
+        const settingsForm = document.getElementById("settingsForm");
+        const settingsStatus = document.getElementById("settingsStatus");
+
+        document.getElementById("mode").value = "{{ settings.mode }}";
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text || "";
+            return div.innerHTML;
+        }
+
+        async function loadImages() {
+            const res = await fetch("/api/images");
+            const images = await res.json();
+
+            gallery.innerHTML = images.map(image => `
+        <div class="card">
+          <img src="${image.url}?v=${image.created_at}" alt="">
+          <div class="caption">
+            ${image.caption ? escapeHtml(image.caption) : "<em>No caption</em>"}
+          </div>
+          <div class="meta">
+            Uploaded: ${new Date(image.created_at * 1000).toLocaleString()}
+          </div>
+          <button class="danger" onclick="deleteImage('${image.id}')">
+            Remove
+          </button>
+        </div>
+      `).join("");
+        }
+
+        async function deleteImage(imageId) {
+            const formData = new FormData();
+            formData.append("password", password);
+
+            await fetch(`/delete/${imageId}`, {
+                method: "POST",
+                body: formData
+            });
+
+            await loadImages();
+        }
+
+        settingsForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(settingsForm);
+
+            const res = await fetch("/api/settings", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                settingsStatus.textContent = "Settings saved. The slideshow will update automatically.";
+            } else {
+                settingsStatus.textContent = "Could not save settings.";
+            }
+        });
+
+        loadImages();
+        setInterval(loadImages, 3000);
+    </script>
+</body>
+
+</html>
