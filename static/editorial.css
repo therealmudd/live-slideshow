@@ -1,0 +1,141 @@
+:root {
+    color-scheme: light;
+    --ink: #111111;
+    --paper: #f7f1e8;
+    --paper-soft: #fffaf2;
+    --paper-deep: #e9dfd1;
+    --charcoal: #202020;
+    --muted: #68615a;
+    --line: rgba(17, 17, 17, 0.18);
+    --line-strong: rgba(17, 17, 17, 0.42);
+    --accent: #9f1515;
+    --success: #1f6f48;
+    --danger: #a40f1f;
+    --shadow: 0 22px 70px rgba(28, 21, 14, 0.16);
+    --serif: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
+    --sans: "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+        linear-gradient(90deg, rgba(17, 17, 17, 0.035) 1px, transparent 1px) 0 0 / 72px 72px,
+        var(--paper);
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button,
+.source-button {
+    min-height: 46px;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--paper-soft);
+    cursor: pointer;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform 140ms ease, background 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+
+button:hover,
+.source-button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+button:active,
+.source-button:active {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+}
+
+a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.masthead {
+    font-family: var(--serif);
+    font-size: clamp(48px, 13vw, 138px);
+    font-weight: 400;
+    line-height: 0.86;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.kicker {
+    margin: 0;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.editorial-panel {
+    background: rgba(255, 250, 242, 0.9);
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.field-label {
+    display: block;
+    margin: 18px 0 8px;
+    color: var(--charcoal);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.text-field,
+.select-field {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--paper-soft);
+    color: var(--ink);
+    padding: 12px 13px;
+    outline: none;
+}
+
+.text-field:focus,
+.select-field:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(159, 21, 21, 0.14);
+}
+
+.message {
+    min-height: 22px;
+    color: var(--muted);
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.success {
+    color: var(--success);
+}
+
+.error {
+    color: var(--danger);
+}

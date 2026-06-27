@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>Live Slideshow</title>
+    <title>Vogue Live | Slideshow</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
@@ -15,16 +15,16 @@
             margin: 0;
             width: 100%;
             height: 100%;
-            background: #020617;
-            color: white;
+            background: #0e0d0b;
+            color: #fffaf2;
             overflow: hidden;
-            font-family: Arial, sans-serif;
+            font-family: "Helvetica Neue", Arial, sans-serif;
         }
 
         #display {
             width: 100vw;
             height: 100vh;
-            background: #020617;
+            background: #0e0d0b;
         }
 
         .empty {
@@ -32,9 +32,11 @@
             display: grid;
             place-items: center;
             padding: 32px;
-            color: #cbd5e1;
+            color: #f7f1e8;
+            font-family: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
             font-size: clamp(28px, 5vw, 64px);
             text-align: center;
+            text-transform: uppercase;
         }
 
         .single,
@@ -46,14 +48,31 @@
             place-items: center;
         }
 
+        .single::before,
+        .fade::before {
+            content: "Vogue Live";
+            position: absolute;
+            top: 24px;
+            left: 28px;
+            z-index: 2;
+            color: rgba(255, 250, 242, 0.82);
+            font-family: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
+            font-size: clamp(36px, 8vw, 110px);
+            line-height: 0.85;
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
         .single img,
         .fade img {
-            max-width: 100vw;
-            max-height: 100vh;
+            max-width: calc(100vw - 44px);
+            max-height: calc(100vh - 44px);
             width: auto;
             height: auto;
             object-fit: contain;
             transform: translateZ(0);
+            border: 1px solid rgba(255, 250, 242, 0.74);
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.58);
         }
 
         .fade .frame {
@@ -71,12 +90,14 @@
         .caption,
         .small-caption {
             position: absolute;
-            color: #f8fafc;
-            background: rgba(2, 6, 23, 0.74);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fffaf2;
+            background: rgba(14, 13, 11, 0.8);
+            border: 1px solid rgba(255, 250, 242, 0.45);
+            border-radius: 6px;
             text-align: center;
             overflow-wrap: anywhere;
             backdrop-filter: blur(8px);
+            font-family: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
         }
 
         .caption {
@@ -85,7 +106,6 @@
             max-width: min(86vw, 1100px);
             transform: translateX(-50%);
             padding: 14px 24px;
-            border-radius: 999px;
             font-size: clamp(22px, 3vw, 46px);
         }
 
@@ -94,7 +114,6 @@
             right: 10px;
             bottom: 10px;
             padding: 8px 10px;
-            border-radius: 8px;
             font-size: clamp(12px, 1.5vw, 18px);
         }
 
@@ -103,22 +122,25 @@
         .loved-badge,
         .small-loved-badge {
             position: absolute;
-            font-weight: 800;
             z-index: 2;
+            border-radius: 6px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
             animation: badgePop 420ms ease both;
         }
 
         .new-badge,
         .small-new-badge {
-            background: #14b8a6;
-            color: #042f2e;
+            background: #fffaf2;
+            color: #111111;
+            border: 1px solid #111111;
         }
 
         .new-badge {
             top: 28px;
             right: 28px;
             padding: 12px 22px;
-            border-radius: 999px;
             font-size: clamp(18px, 2vw, 32px);
         }
 
@@ -126,7 +148,6 @@
             top: 10px;
             right: 10px;
             padding: 6px 10px;
-            border-radius: 999px;
             font-size: 13px;
         }
 
@@ -134,9 +155,8 @@
             top: 28px;
             left: 28px;
             padding: 12px 22px;
-            border-radius: 999px;
-            background: #be123c;
-            color: white;
+            background: #9f1515;
+            color: #fffaf2;
             font-size: clamp(18px, 2vw, 32px);
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
         }
@@ -145,9 +165,8 @@
             top: 10px;
             left: 10px;
             padding: 6px 10px;
-            border-radius: 999px;
-            background: #be123c;
-            color: white;
+            background: #9f1515;
+            color: #fffaf2;
             font-size: 13px;
         }
 
@@ -156,7 +175,7 @@
             width: 100vw;
             height: 100vh;
             display: grid;
-            background: #020617;
+            background: #0e0d0b;
         }
 
         .grid {
@@ -176,8 +195,9 @@
         .tile {
             position: relative;
             overflow: hidden;
+            border: 1px solid rgba(255, 250, 242, 0.22);
             border-radius: 8px;
-            background: #111827;
+            background: #1f1c18;
             contain: layout paint;
         }
 
@@ -312,7 +332,7 @@
             const isNew = markDisplayed(image);
 
             if (isMostLoved(image)) {
-                const label = `Most Loved${image.like_count ? " · " + image.like_count : ""}`;
+                const label = `Most Loved${image.like_count ? " / " + image.like_count : ""}`;
                 frame.appendChild(textNode("div", largeCaption ? "loved-badge" : "small-loved-badge", label));
             }
 

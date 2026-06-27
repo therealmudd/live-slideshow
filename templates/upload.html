@@ -2,64 +2,36 @@
 <html lang="en">
 
 <head>
-    <title>Upload Photo</title>
+    <title>Vogue Live | Upload</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='editorial.css') }}">
     <style>
-        :root {
-            color-scheme: dark;
-            --bg: #0f172a;
-            --panel: #182235;
-            --panel-soft: #223047;
-            --text: #f8fafc;
-            --muted: #cbd5e1;
-            --accent: #14b8a6;
-            --accent-strong: #0f766e;
-            --danger: #fb7185;
-            --success: #86efac;
-            --line: rgba(255, 255, 255, 0.12);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
         body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
-            background: radial-gradient(circle at top left, #164e63 0, var(--bg) 42%);
-            color: var(--text);
             display: grid;
             place-items: center;
             padding: 18px;
         }
 
         main {
-            width: min(100%, 460px);
-            background: rgba(24, 34, 53, 0.96);
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+            width: min(100%, 520px);
             padding: 22px;
         }
 
-        h1 {
-            margin: 0 0 8px;
-            font-size: 28px;
-            line-height: 1.1;
+        .masthead {
+            margin: 8px 0 18px;
+            text-align: center;
         }
 
-        .intro {
+        .dek {
             margin: 0 0 22px;
-            color: var(--muted);
-            line-height: 1.45;
-        }
-
-        label {
-            display: block;
-            margin: 18px 0 8px;
-            font-weight: 700;
+            padding: 12px 0;
+            border-top: 1px solid var(--ink);
+            border-bottom: 1px solid var(--ink);
+            color: var(--charcoal);
+            font-family: var(--serif);
+            font-size: 24px;
+            line-height: 1.08;
+            text-align: center;
         }
 
         .source-actions {
@@ -76,69 +48,30 @@
             opacity: 0;
         }
 
-        input[type="text"],
-        button,
         .source-button {
             width: 100%;
-            border: 0;
-            border-radius: 8px;
-            font: inherit;
-        }
-
-        input[type="text"] {
-            background: var(--panel-soft);
-            color: var(--text);
-            border: 1px solid var(--line);
-            padding: 14px;
-        }
-
-        .source-button,
-        button {
-            min-height: 48px;
-            padding: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 140ms ease, background 140ms ease, opacity 140ms ease;
-        }
-
-        .source-button {
             display: grid;
             place-items: center;
-            background: var(--panel-soft);
-            color: var(--text);
-            border: 1px solid var(--line);
+            background: var(--paper-soft);
+            color: var(--ink);
             text-align: center;
         }
 
         .source-button.active {
-            background: rgba(20, 184, 166, 0.16);
-            border-color: var(--accent);
-        }
-
-        button[type="submit"] {
-            margin-top: 18px;
             background: var(--accent);
-            color: #042f2e;
-        }
-
-        button:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-
-        .source-button:active,
-        button:active {
-            transform: translateY(1px);
+            color: var(--paper-soft);
+            border-color: var(--accent);
         }
 
         #preview {
             display: none;
             width: 100%;
             margin-top: 16px;
+            border: 1px solid var(--ink);
             border-radius: 8px;
             max-height: 360px;
             object-fit: cover;
-            background: #020617;
+            background: var(--charcoal);
         }
 
         .selected-file {
@@ -152,32 +85,27 @@
         .progress-wrap {
             display: none;
             margin-top: 16px;
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 999px;
+            background: var(--paper-deep);
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
             overflow: hidden;
         }
 
         .progress-bar {
             width: 0%;
-            height: 12px;
+            height: 10px;
             background: var(--accent);
             transition: width 180ms ease;
         }
 
+        .upload-submit {
+            width: 100%;
+            margin-top: 18px;
+        }
+
         .message {
             margin-top: 16px;
-            min-height: 22px;
             text-align: center;
-            font-weight: 700;
-            line-height: 1.35;
-        }
-
-        .success {
-            color: var(--success);
-        }
-
-        .error {
-            color: var(--danger);
         }
 
         nav {
@@ -187,10 +115,12 @@
             margin-top: 20px;
         }
 
-        a {
-            color: #67e8f9;
-            font-weight: 700;
+        nav a {
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
             text-decoration: none;
+            text-transform: uppercase;
         }
 
         @media (max-width: 380px) {
@@ -206,12 +136,13 @@
 </head>
 
 <body>
-    <main>
-        <h1>Share a Photo</h1>
-        <p class="intro">Take a fresh picture or choose one from your gallery.</p>
+    <main class="editorial-panel">
+        <p class="kicker">Live Issue</p>
+        <h1 class="masthead">Vogue</h1>
+        <p class="dek">Submit your photograph to the evening edit.</p>
 
         <form id="uploadForm">
-            <label>Photo</label>
+            <label class="field-label">Photo</label>
             <div class="source-actions">
                 <button class="source-button" id="cameraButton" type="button">Take Picture</button>
                 <button class="source-button" id="galleryButton" type="button">Upload from Gallery</button>
@@ -223,14 +154,15 @@
             <div class="selected-file" id="selectedFile"></div>
             <img id="preview" alt="Selected photo preview">
 
-            <label for="caption">Caption</label>
-            <input id="caption" type="text" name="caption" maxlength="80" placeholder="Name, group, or message">
+            <label class="field-label" for="caption">Caption</label>
+            <input class="text-field" id="caption" type="text" name="caption" maxlength="80"
+                placeholder="Name, group, or message">
 
             <div class="progress-wrap" id="progressWrap">
                 <div class="progress-bar" id="progressBar"></div>
             </div>
 
-            <button id="uploadButton" type="submit">Upload Photo</button>
+            <button class="upload-submit" id="uploadButton" type="submit">Upload Photo</button>
             <div id="message" class="message" aria-live="polite"></div>
         </form>
 
